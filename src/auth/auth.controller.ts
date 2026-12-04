@@ -1,4 +1,12 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
@@ -50,37 +58,54 @@ export class AuthController {
     return this.authService.solicitarOtp(solicitarOtpDto);
   }
 
-    @Post('login')
-    @HttpCode(HttpStatus.OK)
-    login(@Body() loginDto: LoginDto){
-        return this.authService.login(loginDto)
-    }
+  @Post('login')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Iniciar sesión con correo y contraseña' })
+  @ApiOkResponse({
+    description: 'Inicio de sesión exitoso.',
+    schema: {
+      example: {
+        message: 'Inicio de Sesion exitoso',
+        access_token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+      },
+    },
+  })
+  @ApiBadRequestResponse({ description: 'Los datos enviados no son válidos.' })
+  @ApiUnauthorizedResponse({
+    description: 'Las credenciales son inválidas o la cuenta está inactiva.',
+  })
+  login(@Body() loginDto: LoginDto) {
+    return this.authService.login(loginDto);
+  }
 
-    @Post('login-otp')
-    @HttpCode(HttpStatus.OK)
-    @ApiOperation({ summary: 'Iniciar sesión con correo y código OTP' })
-    @ApiOkResponse({
-        description: 'Inicio de sesión exitoso.',
-        schema: {
-            example: {
-                message: 'Inicio de sesión exitoso',
-                access_token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
-            },
-        },
-    })
-    @ApiBadRequestResponse({ description: 'Los datos enviados no son válidos.' })
-    @ApiUnauthorizedResponse({ description: 'El código OTP es inválido, expiró o la cuenta no puede iniciar sesión.' })
-    loginOtp(@Body() loginOtpDto: LoginOtpDto) {
-        return this.authService.loginOtp(loginOtpDto);
-    }
+  @Post('login-otp')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Iniciar sesión con correo y código OTP' })
+  @ApiOkResponse({
+    description: 'Inicio de sesión exitoso.',
+    schema: {
+      example: {
+        message: 'Inicio de sesión exitoso',
+        access_token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+      },
+    },
+  })
+  @ApiBadRequestResponse({ description: 'Los datos enviados no son válidos.' })
+  @ApiUnauthorizedResponse({
+    description:
+      'El código OTP es inválido, expiró o la cuenta no puede iniciar sesión.',
+  })
+  loginOtp(@Body() loginOtpDto: LoginOtpDto) {
+    return this.authService.loginOtp(loginOtpDto);
+  }
 
-    //auth/perfil
-    @Get('perfil')
-    @UseGuards(JwtAuthGuard)
-    getPerfil(@GetUser() usuario: UsuarioEntity) {
-        return {
-            message: 'Perfil del usuario autenticado con exito',
-            user: usuario
-        }
-    }
+  //auth/perfil
+  @Get('perfil')
+  @UseGuards(JwtAuthGuard)
+  getPerfil(@GetUser() usuario: UsuarioEntity) {
+    return {
+      message: 'Perfil del usuario autenticado con exito',
+      user: usuario,
+    };
+  }
 }

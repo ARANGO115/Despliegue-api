@@ -25,6 +25,13 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+## Inicio de sesión
+
+Envía `email` y `password` a `POST /api/auth/login` para recibir un
+`access_token`. El formulario está disponible en `/api/docs`.
+Configura `JWT_EXPIRES_IN=1h` para una duración de una hora; también se
+aceptan números en segundos, por ejemplo `JWT_EXPIRES_IN=3600`.
+
 ## Actualizar el nombre propio
 
 `PATCH /api/usuarios/:id/nombre` requiere `Authorization: Bearer <token>` y
