@@ -1,9 +1,15 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import {
+    ConflictException,
+    ForbiddenException,
+    Injectable,
+    NotFoundException,
+} from '@nestjs/common';
 import { CreateUsuarioDto } from './dto/create-usuario.dto';
 import { UsuarioEntity } from './entities/usuario.entity';
 import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { RolService } from 'src/rol/rol.service';
+import { UpdateNombreDto } from './dto/update-nombre.dto';
 
 @Injectable()
 export class UsuariosService {
@@ -31,6 +37,24 @@ export class UsuariosService {
         return this.usuariosRepository.findOne({
             where: { id },
         });
+    }
+
+    async updateNombre(id: number, dto: UpdateNombreDto, usuarioId: number) {
+        if (id !== usuarioId) {
+            throw new ForbiddenException('Solo puedes actualizar tu propia cuenta');
+        }
+
+        const usuario = await this.findOne(id);
+        if (!usuario) {
+            throw new NotFoundException(`Usuario con ID ${id} no encontrado`);
+        }
+
+        usuario.nombre = dto.nombre;
+        const guardado = await this.usuariosRepository.save(usuario);
+        return {
+            message: 'Nombre actualizado exitosamente',
+            user: { id: guardado.id, nombre: guardado.nombre },
+        };
     }
 
     async create(createUsuarioDto: CreateUsuarioDto) {

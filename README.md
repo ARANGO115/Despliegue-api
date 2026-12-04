@@ -25,6 +25,13 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+## Actualizar el nombre propio
+
+`PATCH /api/usuarios/:id/nombre` requiere `Authorization: Bearer <token>` y
+solo permite modificar la cuenta del usuario autenticado. Envía, por ejemplo,
+`{"nombre":"Ana Pérez"}`. El nombre es obligatorio y admite hasta 100 caracteres.
+La operación está documentada en Swagger, en `/api/docs`.
+
 ## Project setup
 
 ```bash
